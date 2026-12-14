@@ -336,3 +336,4 @@ This project is licensed under the MIT License — see the [LICENSE](LICENSE) fi
 ---
 
 **Missing a feature or spotted a bug?** [Open an issue](https://github.com/tn1ck/super-sudoku/issues) and let us know!
+# sudoku

@@ -14,12 +14,12 @@ export const DarkModeButton = () => {
         e.currentTarget.blur();
       }}
       type="button"
-      className="flex h-8 w-8 items-center justify-center rounded-sm border border-border bg-button text-button-text shadow-sm transition-colors hover:bg-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-accent md:h-10 md:w-10"
+      className="flex h-8 w-8 items-center justify-center rounded-sm border border-border bg-button text-button-text shadow-sm transition-colors hover:bg-button-hover focus:outline-none focus-visible:ring-2 focus-visible:ring-accent md:h-10 md:w-10 phone-landscape:h-7 phone-landscape:w-7"
     >
       {isDark ? (
-        <Sun className="h-4 w-4 md:h-5 md:w-5" aria-hidden="true" />
+        <Sun className="h-4 w-4 md:h-5 md:w-5 phone-landscape:h-3.5 phone-landscape:w-3.5" aria-hidden="true" />
       ) : (
-        <Moon className="h-4 w-4 md:h-5 md:w-5" aria-hidden="true" />
+        <Moon className="h-4 w-4 md:h-5 md:w-5 phone-landscape:h-3.5 phone-landscape:w-3.5" aria-hidden="true" />
       )}
     </button>
   );

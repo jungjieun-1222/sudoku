@@ -17,12 +17,12 @@ export const THEMES: readonly ThemeDefinition[] = [
     id: "default",
     labelKey: "theme_default",
     themeColor: {
-      light: "#f1f5f9",
+      light: "#ffffff",
       dark: "#111827",
     },
     swatches: {
-      light: ["#f1f5f9", "#ffffff", "#0d9488"],
-      dark: ["#111827", "#1f2937", "#0d9488"],
+      light: ["#ffffff", "#bbdefb", "#2d5cb2"],
+      dark: ["#111827", "#1f2937", "#3b82f6"],
     },
   },
   {

@@ -196,13 +196,14 @@ export const Sudoku: React.FC<SudokuProps> = ({
 
   return (
     <div
-      className="print-board relative mx-auto aspect-square w-full md:max-w-[calc(100dvh-7rem)]"
+      className="print-board relative mx-auto aspect-square w-full max-w-[min(100%,calc(100dvh-15.5rem))] md:max-w-[calc(100dvh-7rem)] phone-landscape:w-[calc(100dvh-1rem)] phone-landscape:max-w-[calc(100dvh-1rem)]"
+      style={{containerType: "inline-size"}}
       data-testid="sudoku-board"
     >
       {children}
       <div
         data-testid="sudoku-board-frame"
-        className="absolute h-full w-full rounded-sm shadow-md ring-2 ring-board-border print:rounded-none print:border-[2.5px] print:border-black print:bg-white print:shadow-none print:ring-0"
+        className="absolute h-full w-full rounded-none border-2 border-board-border shadow-none md:rounded-sm md:border-0 md:shadow-md md:ring-2 md:ring-board-border print:rounded-none print:border-[2.5px] print:border-black print:bg-white print:shadow-none print:ring-0 phone-landscape:rounded-none phone-landscape:border-2 phone-landscape:shadow-none phone-landscape:ring-0"
       >
         <SudokuGridLines width={BOARD_SIZE} height={BOARD_SIZE} hideOuter />
         {sudoku.map((c, index) => {

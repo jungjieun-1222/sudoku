@@ -1,47 +1,53 @@
 @import "tailwindcss";
 
+@custom-variant phone-landscape (@media (orientation: landscape) and (max-height: 540px));
+@custom-variant phone-portrait (@media (max-width: 767px) and (not ((orientation: landscape) and (max-height: 540px))));
+
 @theme {
-  --font-sans: "Source Sans Pro", sans-serif;
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Segoe UI", Roboto, Helvetica, Arial,
+    sans-serif;
   --breakpoint-xs: 380px;
   --text-xxs: 0.5rem;
 
-  --color-canvas: rgb(241 245 249);
+  --color-canvas: rgb(255 255 255);
   --color-surface: rgb(255 255 255);
   --color-surface-subtle: rgb(226 232 240);
   --color-border: rgb(203 213 225);
-  --color-ink: rgb(15 23 42);
-  --color-ink-muted: rgb(71 85 105);
+  --color-ink: rgb(17 24 39);
+  --color-ink-muted: rgb(82 91 102);
 
   --color-button: rgb(255 255 255);
   --color-button-hover: rgb(241 245 249);
-  --color-button-text: rgb(15 23 42);
-  --color-button-muted: rgb(203 213 225);
-  --color-button-muted-text: rgb(100 116 139);
+  --color-button-text: rgb(17 24 39);
+  --color-button-muted: rgb(226 232 240);
+  --color-button-muted-text: rgb(148 163 184);
 
-  --color-accent: rgb(13 148 136);
-  --color-accent-hover: rgb(15 118 110);
+  --color-accent: rgb(45 92 178);
+  --color-accent-hover: rgb(35 76 153);
   --color-accent-text: rgb(255 255 255);
 
-  --color-note: rgb(2 132 199);
-  --color-note-subtle: rgb(186 230 253);
-  --color-note-subtle-text: rgb(12 74 110);
-  --color-note-text: rgb(3 105 161);
+  --color-note: rgb(45 92 178);
+  --color-note-subtle: rgb(219 234 254);
+  --color-note-subtle-text: rgb(30 64 175);
+  --color-note-text: rgb(107 114 128);
 
   --color-danger: rgb(220 38 38);
   --color-danger-surface: rgb(254 226 226);
   --color-danger-text: rgb(153 27 27);
 
   --color-board-bg: rgb(255 255 255);
-  --color-board-border: rgb(51 65 85);
-  --color-cell-highlight: rgb(226 232 240);
-  --color-cell-match: rgb(186 230 253);
+  --color-board-border: rgb(30 38 49);
+  --color-cell-active: rgb(187 222 251);
+  --color-cell-highlight: rgb(226 235 243);
+  --color-cell-match: rgb(197 210 227);
   --color-cell-conflict: rgb(254 202 202);
   --color-grid-line: rgb(203 213 225);
-  --color-grid-box: rgb(71 85 105);
+  --color-grid-box: rgb(30 38 49);
 
-  --color-digit-given: rgb(15 23 42);
-  --color-digit-user: rgb(15 118 110);
-  --color-digit-match: rgb(146 64 14);
+  --color-digit-given: rgb(17 24 39);
+  --color-digit-user: rgb(45 92 178);
+  --color-digit-match: rgb(30 64 175);
   --color-digit-conflict: rgb(185 28 28);
 
   --color-overlay: rgb(255 255 255);
@@ -51,50 +57,51 @@
   :root,
   [data-theme="default"][data-color-mode="light"] {
     color-scheme: light;
-    --color-canvas: rgb(241 245 249);
+    --color-canvas: rgb(255 255 255);
     --color-surface: rgb(255 255 255);
     --color-surface-subtle: rgb(226 232 240);
     --color-border: rgb(203 213 225);
-    --color-ink: rgb(15 23 42);
-    --color-ink-muted: rgb(71 85 105);
+    --color-ink: rgb(17 24 39);
+    --color-ink-muted: rgb(82 91 102);
 
     --color-button: rgb(255 255 255);
     --color-button-hover: rgb(241 245 249);
-    --color-button-text: rgb(15 23 42);
-    --color-button-muted: rgb(203 213 225);
-    --color-button-muted-text: rgb(100 116 139);
+    --color-button-text: rgb(17 24 39);
+    --color-button-muted: rgb(226 232 240);
+    --color-button-muted-text: rgb(148 163 184);
 
-    --color-accent: rgb(13 148 136);
-    --color-accent-hover: rgb(15 118 110);
+    --color-accent: rgb(45 92 178);
+    --color-accent-hover: rgb(35 76 153);
     --color-accent-text: rgb(255 255 255);
 
-    --color-note: rgb(2 132 199);
-    --color-note-subtle: rgb(186 230 253);
-    --color-note-subtle-text: rgb(12 74 110);
-    --color-note-text: rgb(3 105 161);
+    --color-note: rgb(45 92 178);
+    --color-note-subtle: rgb(219 234 254);
+    --color-note-subtle-text: rgb(30 64 175);
+    --color-note-text: rgb(107 114 128);
 
     --color-danger: rgb(220 38 38);
     --color-danger-surface: rgb(254 226 226);
     --color-danger-text: rgb(153 27 27);
 
     --color-board-bg: rgb(255 255 255);
-    --color-board-border: rgb(51 65 85);
-    --color-cell-highlight: rgb(226 232 240);
-    --color-cell-match: rgb(186 230 253);
+    --color-board-border: rgb(30 38 49);
+    --color-cell-active: rgb(187 222 251);
+    --color-cell-highlight: rgb(226 235 243);
+    --color-cell-match: rgb(197 210 227);
     --color-cell-conflict: rgb(254 202 202);
     --color-grid-line: rgb(203 213 225);
-    --color-grid-box: rgb(71 85 105);
+    --color-grid-box: rgb(30 38 49);
 
-    --color-digit-given: rgb(15 23 42);
-    --color-digit-user: rgb(15 118 110);
-    --color-digit-match: rgb(146 64 14);
+    --color-digit-given: rgb(17 24 39);
+    --color-digit-user: rgb(45 92 178);
+    --color-digit-match: rgb(30 64 175);
     --color-digit-conflict: rgb(185 28 28);
 
     --color-overlay: rgb(255 255 255);
 
-    --color-circle-1: rgb(20 184 166);
-    --color-circle-2: rgb(13 148 136);
-    --color-circle-3: rgb(45 212 191);
+    --color-circle-1: rgb(59 130 246);
+    --color-circle-2: rgb(45 92 178);
+    --color-circle-3: rgb(96 165 250);
     --color-circle-note-1: rgb(14 165 233);
     --color-circle-note-2: rgb(2 132 199);
     --color-circle-note-3: rgb(56 189 248);
@@ -116,14 +123,14 @@
     --color-button-muted: rgb(55 65 81);
     --color-button-muted-text: rgb(156 163 175);
 
-    --color-accent: rgb(13 148 136);
-    --color-accent-hover: rgb(20 184 166);
+    --color-accent: rgb(59 130 246);
+    --color-accent-hover: rgb(96 165 250);
     --color-accent-text: rgb(255 255 255);
 
     --color-note: rgb(2 132 199);
     --color-note-subtle: rgb(7 89 133);
     --color-note-subtle-text: rgb(224 242 254);
-    --color-note-text: rgb(56 189 248);
+    --color-note-text: rgb(148 163 184);
 
     --color-danger: rgb(239 68 68);
     --color-danger-surface: rgb(127 29 29);
@@ -131,15 +138,16 @@
 
     --color-board-bg: rgb(31 41 55);
     --color-board-border: rgb(107 114 128);
+    --color-cell-active: rgb(30 64 115);
     --color-cell-highlight: rgb(55 65 81);
-    --color-cell-match: rgb(75 85 99);
+    --color-cell-match: rgb(42 67 101);
     --color-cell-conflict: rgb(127 29 29);
     --color-grid-line: rgb(75 85 99);
     --color-grid-box: rgb(156 163 175);
 
     --color-digit-given: rgb(255 255 255);
-    --color-digit-user: rgb(45 212 191);
-    --color-digit-match: rgb(251 191 36);
+    --color-digit-user: rgb(96 165 250);
+    --color-digit-match: rgb(147 197 253);
     --color-digit-conflict: rgb(254 202 202);
 
     --color-overlay: rgb(3 7 18);
@@ -183,6 +191,7 @@
 
     --color-board-bg: rgb(255 253 249);
     --color-board-border: rgb(92 79 65);
+    --color-cell-active: rgb(253 224 170);
     --color-cell-highlight: rgb(239 231 216);
     --color-cell-match: rgb(253 230 138);
     --color-cell-conflict: rgb(254 202 202);
@@ -235,6 +244,7 @@
 
     --color-board-bg: rgb(41 37 36);
     --color-board-border: rgb(138 128 118);
+    --color-cell-active: rgb(102 78 48);
     --color-cell-highlight: rgb(57 52 49);
     --color-cell-match: rgb(82 74 64);
     --color-cell-conflict: rgb(127 29 29);
@@ -287,6 +297,7 @@
 
     --color-board-bg: rgb(255 255 255);
     --color-board-border: rgb(0 0 0);
+    --color-cell-active: rgb(191 219 254);
     --color-cell-highlight: rgb(229 231 235);
     --color-cell-match: rgb(253 224 71);
     --color-cell-conflict: rgb(252 165 165);
@@ -339,6 +350,7 @@
 
     --color-board-bg: rgb(1 4 9);
     --color-board-border: rgb(208 215 222);
+    --color-cell-active: rgb(38 79 120);
     --color-cell-highlight: rgb(28 36 51);
     --color-cell-match: rgb(31 58 95);
     --color-cell-conflict: rgb(103 6 12);
@@ -389,6 +401,7 @@
 
     --color-board-bg: rgb(255 255 255);
     --color-board-border: rgb(0 0 0);
+    --color-cell-active: rgb(255 255 255);
     --color-cell-highlight: rgb(255 255 255);
     --color-cell-match: rgb(255 255 255);
     --color-cell-conflict: rgb(255 255 255);

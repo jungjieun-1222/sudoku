@@ -2,6 +2,7 @@ import * as React from "react";
 import {findCell, SUDOKU_NUMBERS} from "src/lib/engine/utility";
 import {CellCoordinates, Cell} from "src/lib/engine/types";
 import Button from "src/components/Button";
+import clsx from "clsx";
 import SudokuGame from "src/lib/game/SudokuGame";
 
 export interface SudokuMenuNumbersProps {
@@ -38,7 +39,7 @@ const SudokuMenuNumbers: React.FC<SudokuMenuNumbersProps> = ({
   }, [sudoku]);
 
   return (
-    <div className="grid w-full grid-cols-9 justify-center gap-2 overflow-hidden md:grid-cols-3">
+    <div className="order-2 grid w-full grid-cols-9 justify-center gap-0.5 overflow-hidden sm:gap-1.5 md:order-1 md:grid-cols-3 md:gap-2 phone-landscape:order-2 phone-landscape:grid-cols-3 phone-landscape:gap-1.5">
       {SUDOKU_NUMBERS.map((n) => {
         const occurrences = occurrenceCounts[n];
 
@@ -72,7 +73,19 @@ const SudokuMenuNumbers: React.FC<SudokuMenuNumbersProps> = ({
           <Button
             aria-label={`Set ${n}`}
             variant={variant}
-            className="relative font-bold"
+            size="none"
+            className={clsx(
+              "relative py-2.5 text-[2.25rem] leading-none font-normal md:px-4 md:py-2 md:text-base md:font-bold phone-landscape:px-3 phone-landscape:py-3 phone-landscape:text-[1.75rem] phone-landscape:leading-none phone-landscape:font-medium phone-portrait:border-transparent phone-portrait:bg-transparent phone-portrait:shadow-none phone-portrait:hover:bg-surface-subtle/50",
+              !isManualNote &&
+                !isAutoNote &&
+                !isExcess &&
+                !isComplete &&
+                "phone-landscape:text-digit-user phone-portrait:text-digit-user",
+              isComplete && "phone-portrait:text-ink-muted phone-portrait:opacity-25",
+              isManualNote && "phone-portrait:bg-note/15 phone-portrait:text-note",
+              isAutoNote && "phone-portrait:bg-note-subtle/60 phone-portrait:text-note-subtle-text",
+              isExcess && "phone-portrait:bg-danger-surface phone-portrait:text-danger-text",
+            )}
             data-testid={`sudoku-number-${n}`}
             onClick={setNumberOrNote}
             key={n}

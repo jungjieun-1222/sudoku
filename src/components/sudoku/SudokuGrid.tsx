@@ -92,7 +92,7 @@ export const SudokuGridLines = React.memo(
 export const CellNote = ({left, top, children}: {left: number; top: number; children: React.ReactNode}) => (
   <div
     style={{top: `${top}%`, left: `${left}%`}}
-    className="absolute -translate-x-1/2 -translate-y-1/2 text-xs font-semibold text-note-text sm:text-sm print:text-xs print:font-normal print:text-gray-500"
+    className="absolute -translate-x-1/2 -translate-y-1/2 text-[clamp(0.55rem,2.6cqi,0.85rem)] font-normal text-note-text print:text-xs print:font-normal print:text-gray-500"
   >
     {children}
   </div>
@@ -162,13 +162,16 @@ export const GridCell = ({
   if (highlightNumber) {
     backgroundColor = "bg-cell-match";
   }
+  if (active) {
+    backgroundColor = "bg-cell-active";
+  }
   if (conflict) {
     backgroundColor = "bg-cell-conflict";
   }
 
   let borderColor = "border-transparent";
   if (active) {
-    borderColor = notesMode ? "border-note" : "border-accent";
+    borderColor = notesMode ? "border-note" : "border-accent/35";
   }
 
   const dimensions = {
@@ -200,7 +203,7 @@ export const GridCell = ({
         }}
         style={dimensions}
         className={clsx(
-          "absolute z-20 cursor-pointer border-2 hover:bg-ink/[0.04] print:border-transparent print:bg-transparent",
+          "absolute z-20 cursor-pointer border hover:bg-ink/[0.04] print:border-transparent print:bg-transparent",
           borderColor,
         )}
       />
@@ -238,7 +241,7 @@ export const GridCellNumber = ({
       top: `${top}%`,
     }}
     className={clsx(
-      "pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-1/2 text-lg font-bold print:text-3xl",
+      "pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-1/2 text-[clamp(1.4rem,7.4cqi,2.5rem)] leading-none font-normal print:text-3xl",
       {
         "text-digit-given": initial && !(highlight && !conflict),
         "text-digit-match": highlight && !conflict,

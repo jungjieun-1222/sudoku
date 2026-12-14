@@ -240,6 +240,32 @@ const CenteredContinueButton: React.FC<{visible: boolean; onClick: () => void}> 
   </div>
 );
 
+const DESKTOP_MEDIA_QUERY = "(min-width: 768px)";
+const PHONE_LANDSCAPE_MEDIA_QUERY = "(orientation: landscape) and (max-height: 540px)";
+
+function useMediaQuery(query: string, serverFallback: boolean): boolean {
+  const subscribe = React.useCallback(
+    (listener: () => void) => {
+      if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+        return () => {};
+      }
+      const mediaQuery = window.matchMedia(query);
+      mediaQuery.addEventListener("change", listener);
+      return () => mediaQuery.removeEventListener("change", listener);
+    },
+    [query],
+  );
+
+  const getSnapshot = React.useCallback(() => {
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return serverFallback;
+    }
+    return window.matchMedia(query).matches;
+  }, [query, serverFallback]);
+
+  return React.useSyncExternalStore(subscribe, getSnapshot, () => serverFallback);
+}
+
 const DifficultyShow = ({children, ...props}: React.HTMLAttributes<HTMLDivElement>) => (
   <div className="font-semibold whitespace-nowrap text-ink capitalize print:text-lg print:text-black" {...props}>
     {children}
@@ -315,6 +341,45 @@ const GameInner = ({onAdvance}: {onAdvance: () => void}) => {
 
   const pausedGame = game.state === GameStateMachine.paused;
   const activeCell = findCell(sudoku, game.activeCellCoordinates);
+  const isPhoneLandscape = useMediaQuery(PHONE_LANDSCAPE_MEDIA_QUERY, false);
+  const isDesktop = useMediaQuery(DESKTOP_MEDIA_QUERY, true) && !isPhoneLandscape;
+
+  const gameMetaInfo = (
+    <div className="flex min-w-0 flex-1 items-center justify-between gap-2 text-ink md:flex-initial md:justify-start print:order-2 print:flex-row print:items-baseline print:gap-2 phone-landscape:flex-initial phone-landscape:gap-1.5">
+      <div className="flex items-center gap-1 phone-landscape:text-xs">
+        <DifficultyShow data-testid="current-game-label">{`${collectionName} #${game.sudokuIndex + 1}`}</DifficultyShow>
+        <ShareButton gameState={game} sudokuState={sudokuState} />
+      </div>
+      {userPreferencesState.showTimer && (
+        <div className="hidden text-ink-muted/60 md:block print:hidden phone-landscape:block">{"|"}</div>
+      )}
+      <div className="text-sm whitespace-nowrap text-ink-muted tabular-nums md:text-base md:text-ink print:hidden phone-landscape:text-xs">
+        <GameTimer hidden={!userPreferencesState.showTimer} />
+      </div>
+    </div>
+  );
+
+  const menuActions = (
+    <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 md:justify-end phone-landscape:justify-end phone-landscape:gap-1">
+      <div className="flex items-center gap-1.5 sm:gap-2 phone-landscape:gap-1">
+        <LanguageSelector />
+        <DarkModeButton />
+        <ClearGameButton
+          pauseGame={pauseGame}
+          continueGame={continueGame}
+          disabled={game.won || pausedGame}
+          clearGame={() => {
+            setSudoku(resetBoardCells(sudokuState.current));
+            resetGame();
+          }}
+        />
+      </div>
+      <div className="flex items-center gap-1.5 sm:gap-2 phone-landscape:gap-1">
+        <PauseButton disabled={game.won} paused={pausedGame} continueGame={continueGame} pauseGame={pauseGame} />
+        <NewGameButton />
+      </div>
+    </div>
+  );
 
   return (
     <Container>
@@ -340,51 +405,17 @@ const GameInner = ({onAdvance}: {onAdvance: () => void}) => {
           clipboardNotes={game.clipboardNotes}
           copyNotes={copyNotes}
         />
-        <header className="print-game-width mt-3 flex items-center justify-between gap-2 sm:mt-4 print:mt-0 print:border-b print:border-gray-300 print:pb-3">
-          <div className="flex min-w-0 flex-col gap-0.5 text-ink sm:flex-row sm:items-center sm:gap-2 print:order-2 print:flex-row print:items-baseline print:gap-2">
-            <div className="flex items-center gap-1">
-              <DifficultyShow data-testid="current-game-label">{`${collectionName} #${game.sudokuIndex + 1}`}</DifficultyShow>
-              <ShareButton gameState={game} sudokuState={sudokuState} />
+        {!isPhoneLandscape ? (
+          <header className="print-game-width mt-2 flex items-center justify-between gap-2 sm:mt-4 print:mt-0 print:border-b print:border-gray-300 print:pb-3">
+            {gameMetaInfo}
+            <div className="hidden items-center gap-2 text-lg font-bold whitespace-nowrap text-ink md:flex lg:text-2xl print:order-1 print:flex print:text-2xl print:tracking-tight print:text-black">
+              {t("super_sudoku")}
             </div>
-            {userPreferencesState.showTimer && (
-              <div className="hidden text-ink-muted/60 sm:block print:hidden">{"|"}</div>
-            )}
-            <div className="text-sm whitespace-nowrap text-ink-muted tabular-nums sm:text-base sm:text-ink print:hidden">
-              <GameTimer hidden={!userPreferencesState.showTimer} />
-            </div>
-          </div>
-          <div className="hidden items-center gap-2 text-lg font-bold whitespace-nowrap text-ink md:flex lg:text-2xl print:order-1 print:flex print:text-2xl print:tracking-tight print:text-black">
-            {t("super_sudoku")}
-          </div>
-          <div className="flex shrink-0 print:hidden">
-            <div className="flex flex-col items-end justify-end gap-1.5 sm:flex-row sm:items-center sm:gap-2">
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <LanguageSelector />
-                <DarkModeButton />
-                <ClearGameButton
-                  pauseGame={pauseGame}
-                  continueGame={continueGame}
-                  disabled={game.won || pausedGame}
-                  clearGame={() => {
-                    setSudoku(resetBoardCells(sudokuState.current));
-                    resetGame();
-                  }}
-                />
-              </div>
-              <div className="flex items-center gap-1.5 sm:gap-2">
-                <PauseButton
-                  disabled={game.won}
-                  paused={pausedGame}
-                  continueGame={continueGame}
-                  pauseGame={pauseGame}
-                />
-                <NewGameButton />
-              </div>
-            </div>
-          </div>
-        </header>
-        <div className="mt-3 flex flex-col gap-4 sm:mt-4 md:flex-row md:items-start print:mt-6 print:block">
-          <main className="w-full min-w-0 md:flex-1 print:w-full">
+            {isDesktop ? <div className="flex shrink-0 print:hidden">{menuActions}</div> : null}
+          </header>
+        ) : null}
+        <div className="mt-2.5 flex flex-col gap-2.5 sm:mt-4 sm:gap-4 md:flex-row md:items-start print:mt-6 print:block phone-landscape:mt-0 phone-landscape:flex-row phone-landscape:items-center phone-landscape:gap-3 phone-landscape:py-2">
+          <main className="w-full min-w-0 md:flex-1 print:w-full phone-landscape:w-auto phone-landscape:flex-none">
             <Sudoku
               showWrongEntries={userPreferencesState.showWrongEntries && !pausedGame}
               showConflicts={userPreferencesState.showConflicts && !pausedGame}
@@ -411,7 +442,13 @@ const GameInner = ({onAdvance}: {onAdvance: () => void}) => {
               </div>
             )}
           </main>
-          <aside className="grid gap-4 md:w-[clamp(17rem,28vw,22rem)] md:flex-none md:shrink-0 print:hidden">
+          <aside className="grid gap-2.5 md:w-[clamp(17rem,28vw,22rem)] md:flex-none md:shrink-0 md:gap-4 print:hidden phone-landscape:max-h-[calc(100dvh-1rem)] phone-landscape:min-w-0 phone-landscape:flex-1 phone-landscape:gap-2 phone-landscape:overflow-y-auto">
+            {isPhoneLandscape ? (
+              <div className="order-1 flex flex-wrap items-center justify-between gap-1.5 print:hidden">
+                {gameMetaInfo}
+                {menuActions}
+              </div>
+            ) : null}
             <fieldset disabled={pausedGame} className="contents">
               <SudokuMenuNumbers
                 notesMode={game.notesMode}
@@ -433,8 +470,11 @@ const GameInner = ({onAdvance}: {onAdvance: () => void}) => {
                 undo={undo}
               />
             </fieldset>
-            <SettingsAndInformation />
-            <div className="flex items-center justify-center gap-4 text-xs text-ink-muted">
+            {!isDesktop && !isPhoneLandscape ? <div className="order-3 print:hidden">{menuActions}</div> : null}
+            <div className="order-4">
+              <SettingsAndInformation />
+            </div>
+            <div className="order-5 flex items-center justify-center gap-4 text-xs text-ink-muted">
               <button
                 type="button"
                 data-testid="print-sudoku"

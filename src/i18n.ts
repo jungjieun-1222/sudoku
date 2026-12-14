@@ -7,6 +7,7 @@ import de from "./locales/de.json";
 import it from "./locales/it.json";
 import pt from "./locales/pt.json";
 import zh from "./locales/zh.json";
+import ko from "./locales/ko.json";
 
 export enum Language {
   EN = "en",
@@ -16,6 +17,7 @@ export enum Language {
   IT = "it",
   PT = "pt",
   ZH = "zh",
+  KO = "ko",
 }
 
 export type TranslationKey = keyof typeof en;
@@ -29,9 +31,19 @@ export const LANGUAGE_TRANSLATIONS: Record<Language, string> = {
   [Language.IT]: "Italiano",
   [Language.PT]: "Português",
   [Language.ZH]: "中文",
+  [Language.KO]: "한국어",
 };
 
-export const LANGUAGES = [Language.EN, Language.FR, Language.ES, Language.DE, Language.IT, Language.PT, Language.ZH];
+export const LANGUAGES = [
+  Language.EN,
+  Language.FR,
+  Language.ES,
+  Language.DE,
+  Language.IT,
+  Language.PT,
+  Language.ZH,
+  Language.KO,
+];
 
 const RESOURCES: Record<Language, Record<TranslationKey, string>> = {
   [Language.EN]: en,
@@ -41,6 +53,7 @@ const RESOURCES: Record<Language, Record<TranslationKey, string>> = {
   [Language.IT]: it,
   [Language.PT]: pt,
   [Language.ZH]: zh,
+  [Language.KO]: ko,
 };
 
 // Detect saved or browser language and return a supported language

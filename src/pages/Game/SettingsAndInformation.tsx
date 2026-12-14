@@ -23,7 +23,7 @@ const SettingsAndInformation: React.FC = () => {
     <div className="overflow-hidden rounded-sm border border-border bg-surface shadow-sm">
       <button
         type="button"
-        className="flex w-full items-center justify-between px-3.5 py-2.5 text-left text-sm font-semibold text-ink transition-colors hover:bg-surface-subtle/60 focus:outline-none"
+        className="flex w-full items-center justify-between px-3.5 py-2.5 text-left text-sm font-semibold text-ink transition-colors hover:bg-surface-subtle/60 focus:outline-none phone-landscape:px-2.5 phone-landscape:py-1.5 phone-landscape:text-xs"
         onClick={(e) => {
           setIsSettingsOpen((prev) => !prev);
           e.currentTarget.blur();

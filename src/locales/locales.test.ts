@@ -6,6 +6,7 @@ import fr from "./fr.json";
 import itLocale from "./it.json";
 import pt from "./pt.json";
 import zh from "./zh.json";
+import ko from "./ko.json";
 
 const LOCALES: Record<string, Record<string, string>> = {
   en,
@@ -15,6 +16,7 @@ const LOCALES: Record<string, Record<string, string>> = {
   it: itLocale,
   pt,
   zh,
+  ko,
 };
 
 function extractPlaceholders(template: string): string[] {
