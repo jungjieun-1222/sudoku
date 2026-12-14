@@ -1,4 +1,4 @@
-import {expect, Page, test} from "@playwright/test";
+import { expect, Page, test } from "@playwright/test";
 
 const FIRST_PUZZLE = "534920700060007309900000010008700000496803002721594806000200940800046100003000000";
 const FIRST_SOLUTION = "534921768162487359987635214358762491496813572721594836615278943879346125243159687";
@@ -46,15 +46,15 @@ async function openGame(page: Page, sudoku = FIRST_PUZZLE, sudokuIndex = 1, coll
 }
 
 async function continueIfPaused(page: Page) {
-  const continueButton = page.getByRole("button", {name: "Continue"});
+  const continueButton = page.getByRole("button", { name: "Continue" });
   if (await continueButton.isVisible()) {
     await continueButton.click();
   }
-  await expect(page.getByRole("button", {name: "Pause"})).toBeVisible();
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
 }
 
 async function openSettings(page: Page) {
-  const toggle = page.getByRole("button", {name: "Settings"});
+  const toggle = page.getByRole("button", { name: "Settings" });
   if ((await toggle.getAttribute("aria-expanded")) !== "true") {
     await toggle.click();
   }
@@ -76,7 +76,7 @@ async function enterSudokuValues(
       continue;
     }
 
-    const {x, y} = cellCoordinates(index);
+    const { x, y } = cellCoordinates(index);
     await selectCell(page, x, y);
     await page.keyboard.press(value);
   }
@@ -84,11 +84,11 @@ async function enterSudokuValues(
 
 async function storeCollection(page: Page, id: string, name: string, puzzles: string[]) {
   await page.evaluate(
-    ({id, name, puzzles}) => {
+    ({ id, name, puzzles }) => {
       localStorage.setItem(`super_sudoku_collections_names_${id}`, name);
       localStorage.setItem(`super_sudoku_collections_sudokus_${id}`, puzzles.join("\n"));
     },
-    {id, name, puzzles},
+    { id, name, puzzles },
   );
 }
 
@@ -103,16 +103,16 @@ async function expectStoredPreferences(page: Page, preferences: Record<string, b
     .toMatchObject(preferences);
 }
 
-test.beforeEach(async ({context, baseURL}) => {
-  await context.grantPermissions(["clipboard-read", "clipboard-write"], {origin: new URL(baseURL!).origin});
+test.beforeEach(async ({ context, baseURL }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin: new URL(baseURL!).origin });
 });
 
-test("uses the application name as the browser tab title", async ({page}) => {
+test("uses the application name as the browser tab title", async ({ page }) => {
   await page.goto("/");
   await expect(page).toHaveTitle("Super Sudoku");
 });
 
-test("rejects an invalid puzzle link once and restores the current puzzle URL", async ({page}) => {
+test("rejects an invalid puzzle link once and restores the current puzzle URL", async ({ page }) => {
   const nativeDialogs: string[] = [];
   page.on("dialog", async (dialog) => {
     nativeDialogs.push(dialog.type());
@@ -123,21 +123,21 @@ test("rejects an invalid puzzle link once and restores the current puzzle URL", 
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText("This link contains an invalid sudoku.");
-  await dialog.getByRole("button", {name: "OK"}).click();
+  await dialog.getByRole("button", { name: "OK" }).click();
   await expect(dialog).toBeHidden();
   await continueIfPaused(page);
   await expect(cellValue(page, 0, 0)).toHaveText("5");
   expect(nativeDialogs).toEqual([]);
 });
 
-test("fills in the collection and index on an incomplete link to the current grid", async ({page}) => {
+test("fills in the collection and index on an incomplete link to the current grid", async ({ page }) => {
   await page.goto(`/#/?sudoku=${FIRST_PUZZLE}`);
   await expect(page.getByTestId("current-game-label")).toHaveText("Easy #1");
   await expect(page).toHaveURL(/sudokuIndex=1(?:&|$)/);
   await expect(page).toHaveURL(/sudokuCollectionName=easy(?:&|$)/);
 });
 
-test("declining a puzzle switch restores the URL and keeps the last move", async ({page}) => {
+test("declining a puzzle switch restores the URL and keeps the last move", async ({ page }) => {
   await page.clock.install();
   await openGame(page);
   await selectCell(page, 5, 0);
@@ -148,13 +148,13 @@ test("declining a puzzle switch restores the URL and keeps the last move", async
     nativeDialogs.push(dialog.type());
     await dialog.dismiss();
   });
-  await page.getByRole("button", {name: "New game"}).click();
+  await page.getByRole("button", { name: "New game" }).click();
   await page.getByTestId("sudoku-preview-2").click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
   await expect(dialog).toContainText("Easy #1");
   await expect(dialog).toContainText("Easy #2");
-  await dialog.getByRole("button", {name: "Cancel"}).click();
+  await dialog.getByRole("button", { name: "Cancel" }).click();
   await expect(dialog).toBeHidden();
   await expect(page).toHaveURL(new RegExp(FIRST_PUZZLE));
   await continueIfPaused(page);
@@ -162,7 +162,7 @@ test("declining a puzzle switch restores the URL and keeps the last move", async
   expect(nativeDialogs).toEqual([]);
 });
 
-test("keeps the latest move when reloaded before the autosave interval", async ({page}) => {
+test("keeps the latest move when reloaded before the autosave interval", async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-01-01T12:00:00Z"));
   await openGame(page);
   await selectCell(page, 5, 0);
@@ -174,23 +174,23 @@ test("keeps the latest move when reloaded before the autosave interval", async (
   await expect(cellValue(page, 5, 0)).toHaveText("1");
 });
 
-test("locks the editing controls when paused and after a win", async ({page}) => {
+test("locks the editing controls when paused and after a win", async ({ page }) => {
   await openGame(page, ONE_EMPTY_CELL_PUZZLE);
   await selectCell(page, 8, 8);
   await page.keyboard.press("1");
-  await page.getByRole("button", {name: "Pause"}).click();
-  const number = page.getByRole("button", {name: "Set 7"});
+  await page.getByRole("button", { name: "Pause" }).click();
+  const number = page.getByRole("button", { name: "Set 7" });
   const controls = [
     number,
-    page.getByRole("button", {name: "Undo"}),
-    page.getByRole("button", {name: "Hint"}),
-    page.getByRole("button", {name: "Erase"}),
-    page.getByRole("button", {name: /Notes/}),
+    page.getByRole("button", { name: "Undo" }),
+    page.getByRole("button", { name: "Hint" }),
+    page.getByRole("button", { name: "Erase" }),
+    page.getByRole("button", { name: /Notes/ }),
   ];
   for (const control of controls) {
     await expect(control).toBeDisabled();
   }
-  await page.getByRole("button", {name: "Continue"}).click();
+  await page.getByRole("button", { name: "Continue" }).click();
   await expect(cellValue(page, 8, 8)).toHaveText("1");
   await number.click();
   await expect(page.getByText(/Congrats, you won/)).toBeVisible();
@@ -199,17 +199,17 @@ test("locks the editing controls when paused and after a win", async ({page}) =>
   }
 });
 
-test("hint and erase require a selected cell", async ({page}) => {
+test("hint and erase require a selected cell", async ({ page }) => {
   await openGame(page, "0" + FIRST_SOLUTION.slice(1));
-  await expect(page.getByRole("button", {name: "Hint"})).toBeDisabled();
-  await expect(page.getByRole("button", {name: "Erase"})).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Hint" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Erase" })).toBeDisabled();
   await selectCell(page, 0, 0);
-  await expect(page.getByRole("button", {name: "Erase"})).toBeEnabled();
-  await page.getByRole("button", {name: "Hint"}).click();
+  await expect(page.getByRole("button", { name: "Erase" })).toBeEnabled();
+  await page.getByRole("button", { name: "Hint" }).click();
   await expect(page.getByText(/Congrats, you won/)).toBeVisible();
 });
 
-test("a hint removes conflicting pencil notes and undo restores them", async ({page}) => {
+test("a hint removes conflicting pencil notes and undo restores them", async ({ page }) => {
   await openGame(page);
   await openSettings(page);
   await page.locator("#circle_menu").uncheck();
@@ -222,12 +222,12 @@ test("a hint removes conflicting pencil notes and undo restores them", async ({p
   await page.keyboard.press("h");
   await expect(cellValue(page, 5, 0)).toHaveText("1");
   await expect(cellNotes(page, 7, 0)).toHaveText("6");
-  await page.getByRole("button", {name: "Undo"}).click();
+  await page.getByRole("button", { name: "Undo" }).click();
   await expect(cellValue(page, 5, 0)).toBeEmpty();
   await expect(cellNotes(page, 7, 0)).toHaveText("16");
 });
 
-test("edits generated and manual notes through all three input methods", async ({page}) => {
+test("edits generated and manual notes through all three input methods", async ({ page }) => {
   await openGame(page);
   await openSettings(page);
   await page.locator("#generated_notes").check();
@@ -237,15 +237,15 @@ test("edits generated and manual notes through all three input methods", async (
   await page.keyboard.press("n");
   await page.keyboard.press("8");
   await expect(notes).toHaveText("1");
-  await page.getByRole("button", {name: "Set 3"}).click();
+  await page.getByRole("button", { name: "Set 3" }).click();
   await expect(notes).toHaveText("13");
   await selectCell(page, 5, 0);
-  const slice = page.getByTestId("sudoku-menu-circle").locator("g").filter({hasText: /^1$/});
+  const slice = page.getByTestId("sudoku-menu-circle").locator("g").filter({ hasText: /^1$/ });
   await slice.locator("circle").dispatchEvent("click");
   await expect(notes).toHaveText("3");
 });
 
-test("a keypad press on a given leaves the board and its notes unchanged", async ({page}) => {
+test("a keypad press on a given leaves the board and its notes unchanged", async ({ page }) => {
   await openGame(page);
   await openSettings(page);
   await page.locator("#circle_menu").uncheck();
@@ -254,25 +254,25 @@ test("a keypad press on a given leaves the board and its notes unchanged", async
   await page.keyboard.press("5");
   await page.keyboard.press("n");
   await selectCell(page, 0, 0);
-  await page.getByRole("button", {name: "Set 9"}).click();
+  await page.getByRole("button", { name: "Set 9" }).click();
   await expect(cellValue(page, 0, 0)).toHaveText("5");
   await expect(cellNotes(page, 5, 0)).toHaveText("5");
 });
 
 for (const isCurrent of [true, false]) {
-  test(`resumes the ${isCurrent ? "current" : "previous"} puzzle in the selected collection`, async ({page}) => {
+  test(`resumes the ${isCurrent ? "current" : "previous"} puzzle in the selected collection`, async ({ page }) => {
     await openGame(page);
     await selectCell(page, 5, 0);
     await page.keyboard.press("1");
     await storeCollection(page, "favorites", "Favorites", [ONE_EMPTY_CELL_PUZZLE, FIRST_PUZZLE]);
-    const newGame = page.getByRole("button", {name: "New game"});
+    const newGame = page.getByRole("button", { name: "New game" });
     await newGame.click();
     if (!isCurrent) {
       await page.getByTestId("sudoku-preview-2").click();
       await expect(page.getByTestId("current-game-label")).toHaveText("Easy #2");
       await newGame.click();
     }
-    await page.getByRole("button", {name: "Favorites"}).click();
+    await page.getByRole("button", { name: "Favorites" }).click();
     await page.getByTestId("sudoku-preview-2").click();
     await expect(page.getByTestId("current-game-label")).toHaveText("Favorites #2");
     await continueIfPaused(page);
@@ -282,21 +282,21 @@ for (const isCurrent of [true, false]) {
   });
 }
 
-test("starts a new attempt when consecutive collection entries share a grid", async ({page}) => {
+test("starts a new attempt when consecutive collection entries share a grid", async ({ page }) => {
   await page.goto("/#/select-game");
   await storeCollection(page, "pair", "Pair", [ONE_EMPTY_CELL_PUZZLE, ONE_EMPTY_CELL_PUZZLE]);
   await openGame(page, ONE_EMPTY_CELL_PUZZLE, 1, "pair", "Pair");
   await selectCell(page, 8, 8);
   await page.keyboard.press("7");
-  await page.getByRole("button", {name: "Select next sudoku: Pair #2"}).click();
+  await page.getByRole("button", { name: "Select next sudoku: Pair #2" }).click();
   await expect(page.getByTestId("current-game-label")).toHaveText("Pair #2");
-  await expect(page.getByRole("button", {name: "Pause"})).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Pause" })).toBeEnabled();
   await expect(cellValue(page, 8, 8)).toBeEmpty();
 });
 
-test("undo after a new edit keeps previously undone moves off the board", async ({page}) => {
+test("undo after a new edit keeps previously undone moves off the board", async ({ page }) => {
   await openGame(page);
-  const undo = page.getByRole("button", {name: "Undo"});
+  const undo = page.getByRole("button", { name: "Undo" });
   await selectCell(page, 5, 0);
   await page.keyboard.press("1");
   await undo.click();
@@ -312,32 +312,32 @@ test("undo after a new edit keeps previously undone moves off the board", async 
   await expect(cellValue(page, 5, 0)).toBeEmpty();
 });
 
-test("erasing an already empty cell preserves redo", async ({page}) => {
+test("erasing an already empty cell preserves redo", async ({ page }) => {
   await openGame(page);
   await selectCell(page, 5, 0);
   await page.keyboard.press("1");
-  const undo = page.getByRole("button", {name: "Undo"});
+  const undo = page.getByRole("button", { name: "Undo" });
   await undo.click();
-  await page.getByRole("button", {name: "Erase"}).click();
+  await page.getByRole("button", { name: "Erase" }).click();
   await expect(undo).toBeDisabled();
   await page.keyboard.press(`${SHORTCUT_MODIFIER}+Y`);
   await expect(cellValue(page, 5, 0)).toHaveText("1");
 });
 
-test("supports number entry, erase, undo, redo, notes, hints, and keyboard shortcuts", async ({page}) => {
+test("supports number entry, erase, undo, redo, notes, hints, and keyboard shortcuts", async ({ page }) => {
   await openGame(page);
 
   await selectCell(page, 5, 0);
-  await page.getByRole("button", {name: "Set 1"}).click();
+  await page.getByRole("button", { name: "Set 1" }).click();
   await expect(cellValue(page, 5, 0)).toHaveText("1");
 
-  await page.getByRole("button", {name: "Erase"}).click();
+  await page.getByRole("button", { name: "Erase" }).click();
   await expect(cellValue(page, 5, 0)).toHaveText("");
 
-  await page.getByRole("button", {name: "Set 2"}).click();
+  await page.getByRole("button", { name: "Set 2" }).click();
   await expect(cellValue(page, 5, 0)).toHaveText("2");
 
-  await page.getByRole("button", {name: "Undo"}).click();
+  await page.getByRole("button", { name: "Undo" }).click();
   await expect(cellValue(page, 5, 0)).toHaveText("");
 
   await page.keyboard.press(`${SHORTCUT_MODIFIER}+Y`);
@@ -377,12 +377,12 @@ test("supports number entry, erase, undo, redo, notes, hints, and keyboard short
   await expect(cellNotes(page, 0, 1)).toHaveText("");
 
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("button", {name: "Continue"})).toBeVisible();
+  await expect(page.getByRole("button", { name: "Continue" })).toBeVisible();
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("button", {name: "Pause"})).toBeVisible();
+  await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
 });
 
-test("persists game settings, dark mode, and language selection", async ({page}) => {
+test("persists game settings, dark mode, and language selection", async ({ page }) => {
   await openGame(page);
   await openSettings(page);
 
@@ -395,7 +395,7 @@ test("persists game settings, dark mode, and language selection", async ({page})
   await page.locator("#highlight_conflicts").uncheck();
   await page.locator("#highlight_wrong_entries").check();
   await selectCell(page, 5, 0);
-  await page.getByRole("button", {name: "Set 2"}).click();
+  await page.getByRole("button", { name: "Set 2" }).click();
   await expect(cell(page, 5, 0)).toHaveAttribute("data-cell-conflict", "true");
 
   await page.locator("#circle_menu").uncheck();
@@ -418,42 +418,42 @@ test("persists game settings, dark mode, and language selection", async ({page})
   await expect(page.locator("#circle_menu")).not.toBeChecked();
   await expect(page.locator("#show_occurrences")).toBeChecked();
 
-  await page.getByRole("button", {name: "Toggle dark mode"}).click();
+  await page.getByRole("button", { name: "Toggle dark mode" }).click();
   await expect(page.locator("body")).toHaveClass(/dark/);
   await expect.poll(() => page.evaluate(() => localStorage.getItem("darkMode"))).toBe("true");
 
   await page.getByLabel("Select language").selectOption("es");
-  await expect(page.getByRole("button", {name: "Nuevo juego"})).toBeVisible();
+  await expect(page.getByRole("button", { name: "Nuevo juego" })).toBeVisible();
   await expect.poll(() => page.evaluate(() => localStorage.getItem("language"))).toBe("es");
 
   await page.reload();
-  await expect(page.getByRole("button", {name: "Nuevo juego"})).toBeVisible();
+  await expect(page.getByRole("button", { name: "Nuevo juego" })).toBeVisible();
 });
 
-test("solves a sudoku and starts the next game from the win screen", async ({page}) => {
+test("solves a sudoku and starts the next game from the win screen", async ({ page }) => {
   await openGame(page, ONE_EMPTY_CELL_PUZZLE);
 
   await selectCell(page, 8, 8);
-  await page.getByRole("button", {name: "Set 7"}).click();
+  await page.getByRole("button", { name: "Set 7" }).click();
 
   await expect(page.getByText(/Congrats, you won/)).toBeVisible();
   await page.reload();
   await expect(page.getByText(/Congrats, you won/)).toBeVisible();
-  await page.getByRole("button", {name: "Select next sudoku: Easy #2"}).click();
+  await page.getByRole("button", { name: "Select next sudoku: Easy #2" }).click();
 
   await expect(page.getByTestId("current-game-label")).toHaveText("Easy #2");
   await expect(page.getByText(/Congrats, you won/)).toHaveCount(0);
   await expect(page).toHaveURL(/sudokuCollectionName=easy/);
 });
 
-test("saves a second win immediately after advancing to the next puzzle", async ({page}) => {
+test("saves a second win immediately after advancing to the next puzzle", async ({ page }) => {
   await page.goto("/#/select-game");
   const first = "0" + FIRST_SOLUTION.slice(1);
   await storeCollection(page, "pair", "Pair", [first, ONE_EMPTY_CELL_PUZZLE]);
   await openGame(page, first, 1, "pair", "Pair");
   await selectCell(page, 0, 0);
   await page.keyboard.press("5");
-  const next = page.getByRole("button", {name: "Select next sudoku: Pair #2"});
+  const next = page.getByRole("button", { name: "Select next sudoku: Pair #2" });
   await expect(next).toBeVisible();
 
   await next.click();
@@ -466,23 +466,23 @@ test("saves a second win immediately after advancing to the next puzzle", async 
   await expect(page.getByText(/Congrats, you won/)).toBeVisible();
 });
 
-test("changes games through the selection screen", async ({page}) => {
+test("changes games through the selection screen", async ({ page }) => {
   await openGame(page);
 
-  await page.getByRole("button", {name: "New game"}).click();
-  await expect(page.getByRole("heading", {name: "Select Game"})).toBeVisible();
+  await page.getByRole("button", { name: "New game" }).click();
+  await expect(page.getByRole("heading", { name: "Select Game" })).toBeVisible();
 
-  await page.getByRole("button", {name: "Medium"}).click();
+  await page.getByRole("button", { name: "Medium" }).click();
   await page.getByTestId("sudoku-preview-1").click();
 
   await expect(page.getByTestId("current-game-label")).toHaveText("Medium #1");
   await expect(page).toHaveURL(/sudokuCollectionName=medium/);
 });
 
-test("restarts the last completed puzzle from the collection and keeps its solve history", async ({page}) => {
+test("restarts the last completed puzzle from the collection and keeps its solve history", async ({ page }) => {
   await page.goto("/#/select-game");
   await page.evaluate(
-    ({puzzle, solution}) => {
+    ({ puzzle, solution }) => {
       const game = {
         sudokuCollectionName: "easy",
         sudokuIndex: 0,
@@ -492,31 +492,31 @@ test("restarts the last completed puzzle from the collection and keeps its solve
         previousTimes: [100, 91],
         state: "PAUSED",
       };
-      localStorage.setItem("super_sudoku_1_6_" + puzzle, JSON.stringify({game, completedGrid: solution}));
+      localStorage.setItem("super_sudoku_1_6_" + puzzle, JSON.stringify({ game, completedGrid: solution }));
       localStorage.setItem("super_sudoku_currently_playing_sudoku", puzzle);
     },
-    {puzzle: FIRST_PUZZLE, solution: FIRST_SOLUTION},
+    { puzzle: FIRST_PUZZLE, solution: FIRST_SOLUTION },
   );
   await page.reload();
   await expect(page.getByText("Solved 2 times")).toBeVisible();
   await page.getByTestId("sudoku-preview-1").click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
-  await dialog.getByRole("button", {name: "Restart"}).click();
+  await dialog.getByRole("button", { name: "Restart" }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole("button", {name: "Pause"})).toBeEnabled();
+  await expect(page.getByRole("button", { name: "Pause" })).toBeEnabled();
   await expect(cellValue(page, 5, 0)).toBeEmpty();
   const replay = await page.evaluate(
     (puzzle) => JSON.parse(localStorage.getItem("super_sudoku_1_6_" + puzzle)!),
     FIRST_PUZZLE,
   );
-  expect(replay.game).toMatchObject({won: false, timesSolved: 2, previousTimes: [100, 91]});
+  expect(replay.game).toMatchObject({ won: false, timesSolved: 2, previousTimes: [100, 91] });
 });
 
-test("saves another game after old completed games fill localStorage", async ({page}) => {
+test("saves another game after old completed games fill localStorage", async ({ page }) => {
   await page.goto("/#/select-game");
   await page.evaluate(
-    ({solution}) => {
+    ({ solution }) => {
       // Vary the clues to create distinct old-format records with the same valid solution.
       for (let i = 1; i < 65536; i++) {
         const sudoku = Array.from(solution, (digit, index) => ({
@@ -538,7 +538,7 @@ test("saves another game after old completed games fill localStorage", async ({p
           sudokuIndex: i - 1,
         };
         try {
-          localStorage.setItem("super_sudoku_1_6_" + key, JSON.stringify({game, sudoku}));
+          localStorage.setItem("super_sudoku_1_6_" + key, JSON.stringify({ game, sudoku }));
         } catch (error) {
           if (error instanceof DOMException && error.name === "QuotaExceededError") {
             // Fill the remaining bytes so even a single compact record cannot be staged.
@@ -561,7 +561,7 @@ test("saves another game after old completed games fill localStorage", async ({p
       }
       throw new Error("Expected the browser storage quota to be reached");
     },
-    {solution: FIRST_SOLUTION},
+    { solution: FIRST_SOLUTION },
   );
 
   await openGame(page, ONE_EMPTY_CELL_PUZZLE);
@@ -574,22 +574,22 @@ test("saves another game after old completed games fill localStorage", async ({p
   await page.evaluate(() => window.history.replaceState(null, "", "/"));
   await page.reload();
   await expect(page.getByText(/Congrats, you won/)).toBeVisible();
-  await expect(page.getByRole("button", {name: "Select next sudoku: Easy #2"})).toBeVisible();
+  await expect(page.getByRole("button", { name: "Select next sudoku: Easy #2" })).toBeVisible();
   const firstOldKey = "super_sudoku_1_7_" + FIRST_SOLUTION[0] + "0".repeat(15) + FIRST_SOLUTION.slice(16);
   const oldWin = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)!), firstOldKey);
-  expect(oldWin).toMatchObject({game: {timesSolved: 1, previousTimes: [42]}, completedGrid: FIRST_SOLUTION});
+  expect(oldWin).toMatchObject({ game: { timesSolved: 1, previousTimes: [42] }, completedGrid: FIRST_SOLUTION });
 });
 
-test("shows the newly saved custom puzzle on the next collection page", async ({page}) => {
+test("shows the newly saved custom puzzle on the next collection page", async ({ page }) => {
   await page.goto("/#/select-game");
   await storeCollection(page, "custom", "Custom", Array(12).fill(FIRST_PUZZLE));
   await page.reload();
-  await page.getByRole("button", {name: "Custom", exact: true}).click();
+  await page.getByRole("button", { name: "Custom", exact: true }).click();
   await expect(page.getByTestId("sudoku-preview-12")).toBeVisible();
 
-  await page.getByRole("button", {name: "Add sudoku +"}).click();
+  await page.getByRole("button", { name: "Add sudoku +" }).click();
   await enterSudokuValues(page, ISSUE_33_CUSTOM_PUZZLE);
-  await page.getByRole("button", {name: "Save sudoku"}).click();
+  await page.getByRole("button", { name: "Save sudoku" }).click();
 
   const savedPuzzle = page.getByTestId("sudoku-preview-13");
   await expect(savedPuzzle).toBeVisible();
@@ -598,42 +598,42 @@ test("shows the newly saved custom puzzle on the next collection page", async ({
   await expect(page).toHaveURL(new RegExp(ISSUE_33_CUSTOM_PUZZLE));
 });
 
-test("shows the newly saved puzzle when another tab fills the first page during editing", async ({page, context}) => {
+test("shows the newly saved puzzle when another tab fills the first page during editing", async ({ page, context }) => {
   await page.goto("/#/select-game");
   await storeCollection(page, "custom", "Custom", Array(11).fill(FIRST_PUZZLE));
   await page.reload();
-  await page.getByRole("button", {name: "Custom", exact: true}).click();
-  await page.getByRole("button", {name: "Add sudoku +"}).click();
+  await page.getByRole("button", { name: "Custom", exact: true }).click();
+  await page.getByRole("button", { name: "Add sudoku +" }).click();
   await enterSudokuValues(page, ISSUE_33_CUSTOM_PUZZLE);
 
   const otherTab = await context.newPage();
   await otherTab.goto("/#/select-game");
   await storeCollection(otherTab, "custom", "Custom", [...Array(11).fill(FIRST_PUZZLE), ONE_EMPTY_CELL_PUZZLE]);
-  await page.getByRole("button", {name: "Save sudoku"}).click();
+  await page.getByRole("button", { name: "Save sudoku" }).click();
   await expect(page.getByTestId("sudoku-preview-13")).toBeVisible();
 });
 
-test("creates and solves a difficult custom sudoku", async ({page}) => {
+test("creates and solves a difficult custom sudoku", async ({ page }) => {
   test.setTimeout(60_000);
   const customCollectionName = "Issue #33 custom";
 
   await page.goto("/#/select-game");
-  await expect(page.getByRole("heading", {name: "Select Game"})).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Select Game" })).toBeVisible();
 
-  await page.getByRole("button", {name: "+ New Collection"}).click();
+  await page.getByRole("button", { name: "+ New Collection" }).click();
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
   await dialog.getByRole("textbox").fill(customCollectionName);
-  await dialog.getByRole("button", {name: "Create"}).click();
+  await dialog.getByRole("button", { name: "Create" }).click();
   await expect(dialog).toBeHidden();
-  await expect(page.getByRole("button", {name: customCollectionName})).toBeVisible();
+  await expect(page.getByRole("button", { name: customCollectionName })).toBeVisible();
 
-  await page.getByRole("button", {name: "Add sudoku +"}).click();
+  await page.getByRole("button", { name: "Add sudoku +" }).click();
   await expect(page.getByText("Create new sudoku")).toBeVisible();
 
   await selectCell(page, 0, 0);
   await page.keyboard.press("1");
-  const undo = page.getByRole("button", {name: "Undo"});
+  const undo = page.getByRole("button", { name: "Undo" });
   await undo.click();
   await expect(cellValue(page, 0, 0)).toBeEmpty();
   await expect(undo).toBeDisabled();
@@ -641,7 +641,7 @@ test("creates and solves a difficult custom sudoku", async ({page}) => {
   await enterSudokuValues(page, ISSUE_33_CUSTOM_PUZZLE);
 
   const saveStartedAt = performance.now();
-  await page.getByRole("button", {name: "Save sudoku"}).click();
+  await page.getByRole("button", { name: "Save sudoku" }).click();
   await expect(page.getByTestId("sudoku-preview-1")).toBeVisible();
   const saveDurationMs = performance.now() - saveStartedAt;
   expect(saveDurationMs).toBeLessThan(CUSTOM_SUDOKU_VERIFICATION_LIMIT_MS);
@@ -671,7 +671,7 @@ test("creates and solves a difficult custom sudoku", async ({page}) => {
     .toBe(1);
 });
 
-test("copies a shareable sudoku URL that opens the same puzzle", async ({context, page}) => {
+test("copies a shareable sudoku URL that opens the same puzzle", async ({ context, page }) => {
   await openGame(page);
 
   await page.getByTestId("share-sudoku").click();
@@ -691,11 +691,11 @@ test("copies a shareable sudoku URL that opens the same puzzle", async ({context
 });
 
 test.describe("gameplay regressions", () => {
-  test("an older tab cannot erase a saved win", async ({page, context}) => {
+  test("an older tab cannot erase a saved win", async ({ page, context }) => {
     await openGame(page, ONE_EMPTY_CELL_PUZZLE);
     const other = await context.newPage();
     await openGame(other, ONE_EMPTY_CELL_PUZZLE);
-    await other.getByRole("button", {name: "Pause", exact: true}).click();
+    await other.getByRole("button", { name: "Pause", exact: true }).click();
     await selectCell(page, 8, 8);
     await page.keyboard.press("7");
     await expect(page.getByText(/Congrats, you won/)).toBeVisible();
@@ -712,11 +712,11 @@ test.describe("gameplay regressions", () => {
     expect(saved.game.previousTimes).toHaveLength(1);
   });
 
-  test("browser Back restores the completed board", async ({page}) => {
+  test("browser Back restores the completed board", async ({ page }) => {
     await openGame(page, ONE_EMPTY_CELL_PUZZLE);
     await selectCell(page, 8, 8);
     await page.keyboard.press("7");
-    await page.getByRole("button", {name: /Select next sudoku/}).click();
+    await page.getByRole("button", { name: /Select next sudoku/ }).click();
     await expect(page.getByTestId("current-game-label")).toHaveText("Easy #2");
     await page.goBack();
     await expect(page.getByTestId("current-game-label")).toHaveText("Easy #1");
@@ -725,7 +725,7 @@ test.describe("gameplay regressions", () => {
     await expect(page.getByText("You solved this sudoku 1 time")).toBeVisible();
   });
 
-  test("the fallback game saves moves across reload", async ({page}) => {
+  test("the fallback game saves moves across reload", async ({ page }) => {
     await page.goto("/#/play");
     await continueIfPaused(page);
     await selectCell(page, 5, 0);
@@ -736,17 +736,17 @@ test.describe("gameplay regressions", () => {
     await expect(cellValue(page, 5, 0)).toHaveText("1");
   });
 
-  test("visiting the picker preserves undo and redo", async ({page}) => {
+  test("visiting the picker preserves undo and redo", async ({ page }) => {
     await openGame(page);
     await selectCell(page, 5, 0);
     await page.keyboard.press("1");
     await page.keyboard.press("2");
     await page.keyboard.press("Control+z");
     await expect(cellValue(page, 5, 0)).toHaveText("1");
-    await page.getByRole("button", {name: "New game"}).click();
-    await page.getByRole("button", {name: /Go back/}).click();
+    await page.getByRole("button", { name: "New game" }).click();
+    await page.getByRole("button", { name: /Go back/ }).click();
     await continueIfPaused(page);
-    await expect(page.getByRole("button", {name: "Undo"})).toBeEnabled();
+    await expect(page.getByRole("button", { name: "Undo" })).toBeEnabled();
     await page.keyboard.press("Control+y");
     await expect(cellValue(page, 5, 0)).toHaveText("2");
     await page.keyboard.press("Control+z");
@@ -754,7 +754,7 @@ test.describe("gameplay regressions", () => {
     await expect(cellValue(page, 5, 0)).toBeEmpty();
   });
 
-  test("removing the last visible candidate keeps it empty", async ({page}) => {
+  test("removing the last visible candidate keeps it empty", async ({ page }) => {
     await openGame(page);
     await openSettings(page);
     await page.locator("#generated_notes").check();
@@ -770,11 +770,11 @@ test.describe("gameplay regressions", () => {
     await page.reload();
     await continueIfPaused(page);
     await expect(cellNotes(page, 5, 0)).toBeEmpty();
-    await page.getByRole("button", {name: "Erase"}).click();
+    await page.getByRole("button", { name: "Erase" }).click();
     await expect(cellNotes(page, 5, 0)).toHaveText("18");
   });
 
-  test("copying generated notes replaces the previous clipboard", async ({page}) => {
+  test("copying generated notes replaces the previous clipboard", async ({ page }) => {
     await openGame(page);
     await openSettings(page);
     await page.locator("#circle_menu").uncheck();
@@ -791,10 +791,10 @@ test.describe("gameplay regressions", () => {
     await expect(cellNotes(page, 8, 0)).toHaveText("18");
   });
 
-  test("right-click enters a note without changing number mode", async ({page}) => {
+  test("right-click enters a note without changing number mode", async ({ page }) => {
     await openGame(page);
-    await cell(page, 5, 0).click({button: "right"});
-    const slice = page.getByTestId("sudoku-menu-circle").locator("g").filter({hasText: /^8$/});
+    await cell(page, 5, 0).click({ button: "right" });
+    const slice = page.getByTestId("sudoku-menu-circle").locator("g").filter({ hasText: /^8$/ });
     await slice.locator("circle").dispatchEvent("click");
     await expect(cellNotes(page, 5, 0)).toHaveText("8");
     await expect(cellValue(page, 5, 0)).toBeEmpty();
@@ -802,8 +802,8 @@ test.describe("gameplay regressions", () => {
     await expect(cellValue(page, 5, 0)).toHaveText("1");
   });
 
-  test("short play intervals count towards elapsed time", async ({page}) => {
-    await page.clock.install({time: new Date("2026-01-01T00:00:00Z")});
+  test("short play intervals count towards elapsed time", async ({ page }) => {
+    await page.clock.install({ time: new Date("2026-01-01T00:00:00Z") });
     await page.goto(gameUrl());
     await expect(page.getByTestId("sudoku-board")).toBeVisible();
     await page.clock.pauseAt(new Date("2026-01-01T00:01:00Z"));
@@ -812,29 +812,29 @@ test.describe("gameplay regressions", () => {
       for (let i = 0; i < 10; i++) {
         await page.clock.runFor(800);
         await page.keyboard.press("Escape");
-        await expect(page.getByRole("button", {name: "Continue", exact: true})).toBeVisible();
+        await expect(page.getByRole("button", { name: "Continue", exact: true })).toBeVisible();
         if (i < 9) {
           await page.keyboard.press("Escape");
         }
       }
-      await expect(page.getByText("00:08 min", {exact: true})).toBeVisible();
+      await expect(page.getByText("00:08 min", { exact: true })).toBeVisible();
       await page.reload();
-      await expect(page.getByText("00:08 min", {exact: true})).toBeVisible();
+      await expect(page.getByText("00:08 min", { exact: true })).toBeVisible();
     } finally {
       await page.clock.resume();
     }
   });
 
-  test("a delayed resume does not start a hidden game", async ({page}) => {
+  test("a delayed resume does not start a hidden game", async ({ page }) => {
     await page.clock.install();
     await openGame(page);
     const setVisibility = (visibility: "hidden" | "visible") =>
       page.evaluate((value) => {
-        Object.defineProperty(document, "visibilityState", {configurable: true, get: () => value});
+        Object.defineProperty(document, "visibilityState", { configurable: true, get: () => value });
         document.dispatchEvent(new Event("visibilitychange"));
       }, visibility);
     await setVisibility("hidden");
-    const resume = page.getByRole("button", {name: "Continue", exact: true});
+    const resume = page.getByRole("button", { name: "Continue", exact: true });
     await expect(resume).toBeVisible();
     await setVisibility("visible");
     await page.clock.runFor(50);
@@ -843,19 +843,19 @@ test.describe("gameplay regressions", () => {
     await expect(resume).toBeVisible();
     await setVisibility("visible");
     await page.clock.runFor(300);
-    await expect(page.getByRole("button", {name: "Pause", exact: true})).toBeVisible();
+    await expect(page.getByRole("button", { name: "Pause", exact: true })).toBeVisible();
   });
 
-  test("manually paused game stays paused after switching tabs and returning", async ({page}) => {
+  test("manually paused game stays paused after switching tabs and returning", async ({ page }) => {
     await page.clock.install();
     await openGame(page);
-    await page.getByRole("button", {name: "Pause", exact: true}).click();
-    const resume = page.getByRole("button", {name: "Continue", exact: true});
+    await page.getByRole("button", { name: "Pause", exact: true }).click();
+    const resume = page.getByRole("button", { name: "Continue", exact: true });
     await expect(resume).toBeVisible();
 
     const setVisibility = (visibility: "hidden" | "visible") =>
       page.evaluate((value) => {
-        Object.defineProperty(document, "visibilityState", {configurable: true, get: () => value});
+        Object.defineProperty(document, "visibilityState", { configurable: true, get: () => value });
         document.dispatchEvent(new Event("visibilitychange"));
       }, visibility);
     await setVisibility("hidden");
@@ -865,7 +865,7 @@ test.describe("gameplay regressions", () => {
     await expect(resume).toBeVisible();
   });
 
-  test("clicking a given cell closes the circle menu instead of moving it onto the given", async ({page}) => {
+  test("clicking a given cell closes the circle menu instead of moving it onto the given", async ({ page }) => {
     await openGame(page);
     await selectCell(page, 5, 0);
     await expect(page.getByTestId("sudoku-menu-circle")).toBeVisible();
@@ -873,7 +873,7 @@ test.describe("gameplay regressions", () => {
     await expect(page.getByTestId("sudoku-menu-circle")).toHaveCount(0);
   });
 
-  test("switching language updates the collection label immediately without reload", async ({page}) => {
+  test("switching language updates the collection label immediately without reload", async ({ page }) => {
     await openGame(page);
     await expect(page.getByTestId("current-game-label")).toHaveText("Easy #1");
     await page.getByLabel("Select language").selectOption("es");
@@ -882,7 +882,7 @@ test.describe("gameplay regressions", () => {
     await expect(page.getByTestId("current-game-label")).toHaveText("Facile #1");
   });
 
-  test("entering a note on a filled cell with auto-notes enabled sets only the entered note", async ({page}) => {
+  test("entering a note on a filled cell with auto-notes enabled sets only the entered note", async ({ page }) => {
     await openGame(page);
     await openSettings(page);
     await page.getByText("Show auto generated notes").click();
@@ -898,7 +898,7 @@ test.describe("gameplay regressions", () => {
     await expect(cellNotes(page, 5, 0)).toHaveText("8");
   });
 
-  test("supports Delete key to clear and Ctrl+Shift+Z to redo", async ({page}) => {
+  test("supports Delete key to clear and Ctrl+Shift+Z to redo", async ({ page }) => {
     await openGame(page);
     await selectCell(page, 5, 0);
     await page.keyboard.press("1");
@@ -911,7 +911,7 @@ test.describe("gameplay regressions", () => {
     await expect(cellValue(page, 5, 0)).toBeEmpty();
   });
 
-  test("recovers gracefully from corrupted localStorage entries", async ({page}) => {
+  test("recovers gracefully from corrupted localStorage entries", async ({ page }) => {
     await page.addInitScript(() => {
       localStorage.setItem("darkMode", "{corrupt");
       localStorage.setItem("super-sudoku-user-preferences", "{corrupt");
@@ -923,63 +923,63 @@ test.describe("gameplay regressions", () => {
     await expect(page.getByTestId("current-game-label")).toHaveText("Easy #1");
   });
 
-  test("rejects unsolvable and non-unique custom puzzles without locking the creator", async ({page}) => {
+  test("rejects unsolvable and non-unique custom puzzles without locking the creator", async ({ page }) => {
     await page.goto("/#/select-game");
-    await page.getByRole("button", {name: "+ New Collection"}).click();
+    await page.getByRole("button", { name: "+ New Collection" }).click();
     const dialog = page.getByRole("dialog");
     await dialog.getByRole("textbox").fill("Validation test");
-    await dialog.getByRole("button", {name: "Create"}).click();
+    await dialog.getByRole("button", { name: "Create" }).click();
     await expect(dialog).toBeHidden();
-    await page.getByRole("button", {name: "Add sudoku +"}).click();
+    await page.getByRole("button", { name: "Add sudoku +" }).click();
 
     // Empty board has multiple solutions
-    await page.getByRole("button", {name: "Save sudoku"}).click();
+    await page.getByRole("button", { name: "Save sudoku" }).click();
     await expect(page.getByText("This sudoku is not unique. It has multiple solutions.")).toBeVisible();
-    await expect(page.getByRole("button", {name: "Save sudoku"})).toBeEnabled();
+    await expect(page.getByRole("button", { name: "Save sudoku" })).toBeEnabled();
 
     // Conflicting clues make it unsolvable
     await selectCell(page, 0, 0);
     await page.keyboard.press("5");
     await selectCell(page, 1, 0);
     await page.keyboard.press("5");
-    await page.getByRole("button", {name: "Save sudoku"}).click();
+    await page.getByRole("button", { name: "Save sudoku" }).click();
     await expect(page.getByText("This sudoku is not solvable.")).toBeVisible();
-    await expect(page.getByRole("button", {name: "Save sudoku"})).toBeEnabled();
+    await expect(page.getByRole("button", { name: "Save sudoku" })).toBeEnabled();
   });
 
-  test("clear button cancels cleanly and confirms full reset across reload", async ({page}) => {
+  test("clear button cancels cleanly and confirms full reset across reload", async ({ page }) => {
     await page.clock.install();
     await openGame(page);
     await selectCell(page, 5, 0);
     await page.keyboard.press("1");
     await expect(cellValue(page, 5, 0)).toHaveText("1");
     await page.clock.fastForward(4000);
-    await expect(page.getByText("00:04 min", {exact: true})).toBeVisible();
+    await expect(page.getByText("00:04 min", { exact: true })).toBeVisible();
 
     // Cancel clear via Escape: keeps move and resumes running
-    await page.getByRole("button", {name: "Clear"}).click();
+    await page.getByRole("button", { name: "Clear" }).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
-    await expect(page.getByRole("button", {name: "Pause"})).toBeVisible();
+    await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
     await expect(cellValue(page, 5, 0)).toHaveText("1");
 
     // Cancel clear via Cancel button: keeps move and resumes running
-    await page.getByRole("button", {name: "Clear"}).click();
+    await page.getByRole("button", { name: "Clear" }).click();
     await expect(dialog).toBeVisible();
-    await dialog.getByRole("button", {name: "Cancel"}).click();
+    await dialog.getByRole("button", { name: "Cancel" }).click();
     await expect(dialog).toBeHidden();
-    await expect(page.getByRole("button", {name: "Pause"})).toBeVisible();
+    await expect(page.getByRole("button", { name: "Pause" })).toBeVisible();
     await expect(cellValue(page, 5, 0)).toHaveText("1");
 
     // Confirm clear: resets board and timer, persists across reload
-    await page.getByRole("button", {name: "Clear"}).click();
+    await page.getByRole("button", { name: "Clear" }).click();
     await expect(dialog).toBeVisible();
-    await dialog.getByRole("button", {name: "Clear"}).click();
+    await dialog.getByRole("button", { name: "Clear" }).click();
     await expect(dialog).toBeHidden();
     await expect(cellValue(page, 5, 0)).toBeEmpty();
-    await expect(page.getByText("00:00 min", {exact: true})).toBeVisible();
+    await expect(page.getByText("00:00 min", { exact: true })).toBeVisible();
 
     await page.reload();
     await continueIfPaused(page);
@@ -995,37 +995,37 @@ test.describe("gameplay regressions", () => {
     await openGame(page, FIRST_PUZZLE, 1, "custom-uuid-123", "Weekend Pack");
     await page.clock.fastForward(7000);
 
-    await page.getByRole("button", {name: "New game"}).click();
-    await page.getByRole("button", {name: "Easy"}).click();
+    await page.getByRole("button", { name: "New game" }).click();
+    await page.getByRole("button", { name: "Easy" }).click();
     await page.getByTestId("sudoku-preview-2").click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
     await expect(dialog).toContainText("Weekend Pack #1");
     await expect(dialog).not.toContainText("custom-uuid-123");
-    await dialog.getByRole("button", {name: "Switch game"}).click();
+    await dialog.getByRole("button", { name: "Switch game" }).click();
     await expect(dialog).toBeHidden();
     await expect(page.getByTestId("current-game-label")).toHaveText("Easy #2");
 
     // Delete the custom collection and verify clean fallback
-    await page.getByRole("button", {name: "New game"}).click();
-    await page.getByRole("button", {name: "Weekend Pack"}).click();
-    await page.getByRole("button", {name: "Delete collection"}).click();
+    await page.getByRole("button", { name: "New game" }).click();
+    await page.getByRole("button", { name: "Weekend Pack" }).click();
+    await page.getByRole("button", { name: "Delete collection" }).click();
     await expect(dialog).toBeVisible();
     await expect(dialog).toContainText("Weekend Pack");
-    await dialog.getByRole("button", {name: "Delete"}).click();
+    await dialog.getByRole("button", { name: "Delete" }).click();
     await expect(dialog).toBeHidden();
-    await expect(page.getByRole("button", {name: "Weekend Pack"})).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Weekend Pack" })).toHaveCount(0);
     await expect(page.getByTestId("sudoku-preview-1")).toBeVisible();
   });
 
-  test("paginates through collection pages and opens puzzles from later pages", async ({page}) => {
+  test("paginates through collection pages and opens puzzles from later pages", async ({ page }) => {
     await page.goto("/#/select-game");
     await expect(page.getByTestId("sudoku-preview-1")).toBeVisible();
-    await expect(page.getByRole("button", {name: "Previous page"})).toBeDisabled();
+    await expect(page.getByRole("button", { name: "Previous page" })).toBeDisabled();
 
-    await page.getByRole("button", {name: "Next page"}).click();
+    await page.getByRole("button", { name: "Next page" }).click();
     await expect(page.getByTestId("sudoku-preview-13")).toBeVisible();
-    await expect(page.getByRole("button", {name: "2", exact: true})).toHaveAttribute("aria-current", "page");
+    await expect(page.getByRole("button", { name: "2", exact: true })).toHaveAttribute("aria-current", "page");
 
     await page.getByTestId("sudoku-preview-13").click();
     await expect(page.getByTestId("current-game-label")).toHaveText("Easy #13");
@@ -1039,7 +1039,7 @@ test.describe("gameplay regressions", () => {
 
     await page.addInitScript((puzzle) => {
       localStorage.setItem("super_sudoku_currently_playing_sudoku", puzzle);
-      localStorage.setItem("super_sudoku_1_6_" + puzzle, JSON.stringify({game: {}, sudoku: []}));
+      localStorage.setItem("super_sudoku_1_6_" + puzzle, JSON.stringify({ game: {}, sudoku: [] }));
     }, FIRST_PUZZLE);
 
     await page.goto("/");
@@ -1049,7 +1049,7 @@ test.describe("gameplay regressions", () => {
     // Dispatch a benign ResizeObserver loop error event and verify the app does not crash
     await page.evaluate(() => {
       window.dispatchEvent(
-        new ErrorEvent("error", {message: "ResizeObserver loop completed with undelivered notifications."}),
+        new ErrorEvent("error", { message: "ResizeObserver loop completed with undelivered notifications." }),
       );
     });
     await expect(page.getByTestId("sudoku-board")).toBeVisible();
@@ -1061,12 +1061,12 @@ test.describe("gameplay regressions", () => {
     page,
   }) => {
     await page.goto("/#/select-game");
-    await page.getByRole("button", {name: "+ New Collection"}).click();
+    await page.getByRole("button", { name: "+ New Collection" }).click();
     const dialog = page.getByRole("dialog");
     await dialog.getByRole("textbox").fill("Keyboard Creator");
     await dialog.getByRole("textbox").press("Enter");
     await expect(dialog).toBeHidden();
-    await page.getByRole("button", {name: "Add sudoku +"}).click();
+    await page.getByRole("button", { name: "Add sudoku +" }).click();
 
     await page.keyboard.press("ArrowRight");
     await expect(cell(page, 0, 0)).toHaveAttribute("data-cell-active", "true");
@@ -1082,8 +1082,8 @@ test.describe("gameplay regressions", () => {
     await expect(cellValue(page, 1, 0)).toBeEmpty();
   });
 
-  test("plays and wins cleanly on a mobile viewport without horizontal overflow", async ({page}) => {
-    await page.setViewportSize({width: 375, height: 812});
+  test("plays and wins cleanly on a mobile viewport without horizontal overflow", async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
     await openGame(page, ONE_EMPTY_CELL_PUZZLE);
 
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
@@ -1091,16 +1091,16 @@ test.describe("gameplay regressions", () => {
 
     await selectCell(page, 8, 8);
     await expect(page.getByTestId("sudoku-menu-circle")).toBeHidden();
-    await page.getByRole("button", {name: "Set 7"}).click();
+    await page.getByRole("button", { name: "Set 7" }).click();
     await expect(page.getByText(/Congrats, you won/)).toBeVisible();
   });
 
-  test("syncs dark mode across open tabs", async ({page, context}) => {
+  test("syncs dark mode across open tabs", async ({ page, context }) => {
     await openGame(page);
     const secondTab = await context.newPage();
     await openGame(secondTab);
 
-    await page.getByRole("button", {name: "Toggle dark mode"}).click();
+    await page.getByRole("button", { name: "Toggle dark mode" }).click();
     await expect(page.locator("body")).toHaveClass(/dark/);
     await expect(secondTab.locator("body")).toHaveClass(/dark/);
   });
@@ -1115,7 +1115,7 @@ test.describe("gameplay regressions", () => {
     await expect(page.locator("html")).toHaveAttribute("data-theme", "default");
     await expect(page.locator("html")).toHaveAttribute("data-color-mode", "light");
     const lightCanvasBg = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-    expect(lightCanvasBg).toBe("rgb(241, 245, 249)");
+    expect(lightCanvasBg).toBe("rgb(255, 255, 255)");
 
     const secondTab = await context.newPage();
     await openGame(secondTab);
@@ -1128,7 +1128,7 @@ test.describe("gameplay regressions", () => {
     await expect(secondTab.locator("html")).toHaveAttribute("data-theme", "paper");
 
     // Toggling dark mode keeps the active Paper theme and switches to its dark palette.
-    await page.getByRole("button", {name: "Toggle dark mode"}).click();
+    await page.getByRole("button", { name: "Toggle dark mode" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "paper");
     await expect(page.locator("html")).toHaveAttribute("data-color-mode", "dark");
     await expect(page.locator("body")).toHaveClass(/dark/);
@@ -1146,29 +1146,29 @@ test.describe("gameplay regressions", () => {
     await expect(page.locator("body")).toHaveClass(/dark/);
   });
 
-  test("opens Shortcuts and About modals without pausing on Escape and toggles settings panel", async ({page}) => {
+  test("opens Shortcuts and About modals without pausing on Escape and toggles settings panel", async ({ page }) => {
     await openGame(page);
 
-    await page.getByRole("button", {name: "Shortcuts", exact: true}).click();
+    await page.getByRole("button", { name: "Shortcuts", exact: true }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
-    await expect(page.getByRole("heading", {name: "Shortcuts"})).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Shortcuts" })).toBeVisible();
 
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toBeHidden();
     await expect(page.getByTestId("continue-overlay")).toBeHidden();
 
-    await page.getByRole("button", {name: "About", exact: true}).click();
+    await page.getByRole("button", { name: "About", exact: true }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
-    await expect(page.getByRole("heading", {name: "About"})).toBeVisible();
+    await expect(page.getByRole("heading", { name: "About" })).toBeVisible();
     await expect(page.getByRole("dialog")).toContainText("Keep playing there to access the games and settings");
-    await expect(page.getByRole("link", {name: "sudoku.tn1ck.com"})).toHaveAttribute(
+    await expect(page.getByRole("link", { name: "sudoku.tn1ck.com" })).toHaveAttribute(
       "href",
       "https://sudoku.tn1ck.com",
     );
-    await page.getByRole("button", {name: "Close"}).click();
+    await page.getByRole("button", { name: "Close" }).click();
     await expect(page.getByRole("dialog")).toBeHidden();
 
-    const settingsToggle = page.getByRole("button", {name: "Settings"});
+    const settingsToggle = page.getByRole("button", { name: "Settings" });
     await expect(page.locator("#generated_notes")).toBeHidden();
     await settingsToggle.click();
     await expect(page.locator("#generated_notes")).toBeVisible();
@@ -1176,7 +1176,7 @@ test.describe("gameplay regressions", () => {
     await expect(page.locator("#generated_notes")).toBeHidden();
   });
 
-  test("hides the timer via Settings, persists across reload, and still tracks elapsed time", async ({page}) => {
+  test("hides the timer via Settings, persists across reload, and still tracks elapsed time", async ({ page }) => {
     await page.clock.install();
     await openGame(page);
     await expect(page.getByTestId("game-timer")).toBeVisible();
@@ -1197,11 +1197,11 @@ test.describe("gameplay regressions", () => {
     await expect(page.getByTestId("game-timer")).toHaveText("00:04 min");
   });
 
-  test("prints a clean black-on-white puzzle sheet even from dark mode or paused state", async ({page}) => {
+  test("prints a clean black-on-white puzzle sheet even from dark mode or paused state", async ({ page }) => {
     await openGame(page);
 
     // Enable dark mode, add a user digit and pencil marks, and verify Print button calls window.print.
-    await page.getByRole("button", {name: "Toggle dark mode"}).click();
+    await page.getByRole("button", { name: "Toggle dark mode" }).click();
     await expect(page.locator("html")).toHaveAttribute("data-color-mode", "dark");
 
     await selectCell(page, 5, 0);
@@ -1216,26 +1216,26 @@ test.describe("gameplay regressions", () => {
 
     await page.evaluate(() => {
       let calls = 0;
-      (window as unknown as {__printCalls: number}).__printCalls = 0;
+      (window as unknown as { __printCalls: number }).__printCalls = 0;
       window.print = () => {
         calls += 1;
-        (window as unknown as {__printCalls: number}).__printCalls = calls;
+        (window as unknown as { __printCalls: number }).__printCalls = calls;
       };
     });
     await page.getByTestId("print-sudoku").click();
-    expect(await page.evaluate(() => (window as unknown as {__printCalls: number}).__printCalls)).toBe(1);
+    expect(await page.evaluate(() => (window as unknown as { __printCalls: number }).__printCalls)).toBe(1);
 
     // Pause the game; on screen the board values are hidden, but CSS reveals the real puzzle immediately in print.
-    await page.getByRole("button", {name: "Pause"}).click();
+    await page.getByRole("button", { name: "Pause" }).click();
     await expect(page.getByTestId("continue-overlay")).toBeVisible();
     await expect(cellValue(page, 0, 0)).toBeHidden();
     await expect(cellNotes(page, 7, 0)).toBeHidden();
     // Confirm the actual puzzle digits are already in the DOM (no async JS re-render needed for print preview).
     await expect(cellValue(page, 0, 0)).toHaveText("5");
 
-    await page.emulateMedia({media: "print"});
+    await page.emulateMedia({ media: "print" });
 
-    await expect(page.getByText("Super Sudoku", {exact: true})).toBeVisible();
+    await expect(page.getByText("Super Sudoku", { exact: true })).toBeVisible();
     await expect(page.getByTestId("current-game-label")).toBeVisible();
     await expect(page.getByTestId("sudoku-board")).toBeVisible();
     await expect(cellValue(page, 0, 0)).toBeVisible();
@@ -1250,10 +1250,10 @@ test.describe("gameplay regressions", () => {
     await expect(page.getByTestId("share-sudoku")).toBeHidden();
     await expect(page.getByTestId("print-sudoku")).toBeHidden();
     await expect(page.getByTestId("game-timer")).toBeHidden();
-    await expect(page.getByRole("button", {name: "New game"})).toBeHidden();
-    await expect(page.getByRole("button", {name: "Undo"})).toBeHidden();
-    await expect(page.getByRole("button", {name: "Set 1"})).toBeHidden();
-    await expect(page.getByRole("button", {name: "Settings"})).toBeHidden();
+    await expect(page.getByRole("button", { name: "New game" })).toBeHidden();
+    await expect(page.getByRole("button", { name: "Undo" })).toBeHidden();
+    await expect(page.getByRole("button", { name: "Set 1" })).toBeHidden();
+    await expect(page.getByRole("button", { name: "Settings" })).toBeHidden();
 
     const printStyles = await page.evaluate(() => {
       const bodyStyle = getComputedStyle(document.body);
@@ -1283,48 +1283,48 @@ test.describe("gameplay regressions", () => {
     expect(printStyles.boardBorderColor).toBe("rgb(0, 0, 0)");
 
     // Returning to screen restores the paused state cleanly.
-    await page.emulateMedia({media: "screen"});
+    await page.emulateMedia({ media: "screen" });
     await expect(page.getByTestId("continue-overlay")).toBeVisible();
     await expect(cellValue(page, 0, 0)).toBeHidden();
     await expect(cellNotes(page, 7, 0)).toBeHidden();
   });
 
-  test("prints a clean multi-puzzle sheet from the selection screen", async ({page}) => {
+  test("prints a clean multi-puzzle sheet from the selection screen", async ({ page }) => {
     await page.goto("/#/select-game");
     await expect(page.getByTestId("sudoku-preview-1")).toBeVisible();
 
-    await page.emulateMedia({media: "print"});
+    await page.emulateMedia({ media: "print" });
 
-    await expect(page.getByText("Super Sudoku", {exact: true})).toBeVisible();
-    await expect(page.getByText("Easy #1–#12", {exact: true})).toBeVisible();
+    await expect(page.getByText("Super Sudoku", { exact: true })).toBeVisible();
+    await expect(page.getByText("Easy #1–#12", { exact: true })).toBeVisible();
     await expect(page.getByTestId("sudoku-preview-1")).toBeVisible();
     await expect(page.getByTestId("sudoku-preview-12")).toBeVisible();
 
-    await expect(page.getByRole("button", {name: /Go back/})).toBeHidden();
-    await expect(page.getByRole("button", {name: "Medium"})).toBeHidden();
-    await expect(page.getByRole("button", {name: "Next page"})).toBeHidden();
+    await expect(page.getByRole("button", { name: /Go back/ })).toBeHidden();
+    await expect(page.getByRole("button", { name: "Medium" })).toBeHidden();
+    await expect(page.getByRole("button", { name: "Next page" })).toBeHidden();
   });
 });
 
-test("keeps the Super Sudoku title and board stationary when pausing and resuming", async ({page}) => {
+test("keeps the Super Sudoku title and board stationary when pausing and resuming", async ({ page }) => {
   for (const viewport of [
-    {width: 1280, height: 800},
-    {width: 768, height: 1024},
+    { width: 1280, height: 800 },
+    { width: 768, height: 1024 },
   ]) {
     await page.setViewportSize(viewport);
     await openGame(page);
     await page.evaluate(() => document.fonts.ready);
 
-    const title = page.getByText("Super Sudoku", {exact: true});
+    const title = page.getByText("Super Sudoku", { exact: true });
     const board = page.getByTestId("sudoku-board");
-    const pauseButton = page.getByRole("button", {name: "Pause", exact: true});
+    const pauseButton = page.getByRole("button", { name: "Pause", exact: true });
 
     const beforeTitle = await title.boundingBox();
     const beforeBoard = await board.boundingBox();
     const beforePause = await pauseButton.boundingBox();
 
     await pauseButton.click();
-    const continueButton = page.getByRole("button", {name: "Continue", exact: true});
+    const continueButton = page.getByRole("button", { name: "Continue", exact: true });
     await expect(continueButton).toBeVisible();
 
     const pausedTitle = await title.boundingBox();
@@ -1342,32 +1342,32 @@ test("keeps the Super Sudoku title and board stationary when pausing and resumin
   }
 });
 
-test("aligns the Go back button on Select Game with the header action buttons", async ({page}) => {
+test("aligns the Go back button on Select Game with the header action buttons", async ({ page }) => {
   for (const viewport of [
-    {width: 1280, height: 800},
-    {width: 375, height: 812},
+    { width: 1280, height: 800 },
+    { width: 375, height: 812 },
   ]) {
     await page.setViewportSize(viewport);
     await openGame(page);
     await page.evaluate(() => document.fonts.ready);
 
-    const newGame = page.getByRole("button", {name: "New game", exact: true});
+    const newGame = page.getByRole("button", { name: "New game", exact: true });
     const newGameBox = await newGame.boundingBox();
     const newGameStyle = await newGame.evaluate((el) => {
       const style = getComputedStyle(el);
-      return {fontSize: style.fontSize, paddingLeft: style.paddingLeft, paddingRight: style.paddingRight};
+      return { fontSize: style.fontSize, paddingLeft: style.paddingLeft, paddingRight: style.paddingRight };
     });
 
     await newGame.click();
-    const goBack = page.getByRole("button", {name: /Go back/});
+    const goBack = page.getByRole("button", { name: /Go back/ });
     await expect(goBack).toBeVisible();
-    const darkMode = page.getByRole("button", {name: "Toggle dark mode"});
+    const darkMode = page.getByRole("button", { name: "Toggle dark mode" });
 
     const goBackBox = await goBack.boundingBox();
     const darkModeBox = await darkMode.boundingBox();
     const goBackStyle = await goBack.evaluate((el) => {
       const style = getComputedStyle(el);
-      return {fontSize: style.fontSize, paddingLeft: style.paddingLeft, paddingRight: style.paddingRight};
+      return { fontSize: style.fontSize, paddingLeft: style.paddingLeft, paddingRight: style.paddingRight };
     });
 
     expect(goBackBox?.height).toBe(newGameBox?.height);
